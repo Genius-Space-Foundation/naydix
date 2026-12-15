@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-charcoal antialiased;
+  }
+
+  ::selection {
+    background-color: #b94719;
+    color: #fff0d9;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b94719;
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-widest2 text-orange;
+  }
+
+  .display {
+    @apply font-serif font-medium leading-[1.03] tracking-[-0.015em];
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-orange text-white hover:bg-orange-dark;
+  }
+
+  .btn-dark {
+    @apply btn bg-chocolate text-cream hover:bg-[#3a110a];
+  }
+
+  .btn-outline {
+    @apply btn border border-chocolate/25 bg-transparent text-chocolate hover:border-chocolate hover:bg-chocolate hover:text-cream;
+  }
+
+  .btn-light {
+    @apply btn border border-cream/40 bg-transparent text-cream hover:bg-cream hover:text-chocolate;
+  }
+
+  .btn-cream {
+    @apply btn bg-cream text-chocolate hover:bg-white;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-beige bg-white px-4 py-3 text-[15px] text-charcoal placeholder:text-muted/60 focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/20;
+  }
+
+  .label {
+    @apply mb-2 block text-[13px] font-semibold text-chocolate;
+  }
+
+  .hairline {
+    @apply border-t border-beige/70;
+  }
+}
+
+/* Quiet image zoom on desktop pointer devices only. */
+@media (hover: hover) {
+  .img-zoom {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .img-zoom {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Keep server-rendered entrance states visible before hydration. */
+  [data-reveal],
+  [data-hero-line] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-portrait-reveal] {
+    clip-path: none !important;
+  }
+
+  [data-portrait-settle] {
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
