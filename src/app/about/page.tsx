@@ -5,6 +5,7 @@ import PageHero from "@/components/PageHero";
 import EditorialPortrait from "@/components/EditorialPortrait";
 import Reveal from "@/components/Reveal";
 import CTASection from "@/components/CTASection";
+import BookNowButton from "@/components/BookNowButton";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About NayDix"
         title="Your Beauty. Your Style. Your Transformation."
-        description="NayDix Lit Makeover is a beauty and makeover studio in Ho, Ghana. We offer makeup, nails, brows, wig services, bridal hair styling and quality makeup products."
+        description="NayDix Lit Makeover is a beauty and makeover studio in Ho, Ghana. We offer makeup, nails, brows, wig services, bridal hair styling, training and quality makeup products. Home service is available."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "About Us" }]}
       />
 
@@ -72,19 +73,19 @@ export default function AboutPage() {
               <p>
                 Our studio brings makeup, nail extensions, permanent brows, wig making, wig
                 installation and styling, bridal hair styling, wig ventilation and quality makeup
-                products together in one place. That means you can prepare for a big day without
+                products together in one place. We also offer training in all the services we
+                provide. That means you can prepare for a big day, or learn a new skill, without
                 moving between different providers.
               </p>
               <p>
-                We are based at Ho, HTU – Southern Gate in Ghana. Bookings are open, and you can
-                reach us by phone or WhatsApp for advice before you book.
+                We are based at Ho, HTU – Southern Gate in Ghana. If you prefer to be seen at home,
+                we are available to travel for home service. Bookings are open, and you can reach us
+                by phone or WhatsApp for advice before you book.
               </p>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/book-appointment" className="btn-primary">
-                Book an Appointment
-              </Link>
+              <BookNowButton className="btn-primary">Book an Appointment</BookNowButton>
               <Link href="/services" className="btn-outline">
                 Explore Services
               </Link>

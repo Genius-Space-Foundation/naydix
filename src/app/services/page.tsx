@@ -6,12 +6,12 @@ import CTASection from "@/components/CTASection";
 export const metadata: Metadata = {
   title: "Beauty Services in Ho | Makeup, Nails, Wigs & Bridal",
   description:
-    "Explore makeup, nail extensions, permanent brows, wig making, wig installation, bridal hair styling, wig ventilation and makeup products at NayDix Lit Makeover in Ho, Ghana.",
+    "Explore makeup, nail extensions, permanent brows, wig making, wig installation, bridal hair styling, wig ventilation, training and makeup products at NayDix Lit Makeover in Ho, Ghana. Home service available.",
   alternates: { canonical: "/services" },
   openGraph: {
     title: "Beauty Services | NayDix Lit Makeover",
     description:
-      "Makeup, nails, brows, wigs and bridal services in Ho, Ghana. Search and book with NayDix Lit Makeover.",
+      "Makeup, nails, brows, wigs, bridal and training services in Ho, Ghana. Book one or more services at the studio or as a home service.",
     url: "/services",
   },
 };
@@ -22,7 +22,7 @@ export default function ServicesPage() {
       <PageHero
         eyebrow="Our services"
         title="Explore Our Beauty Services"
-        description="Discover the beauty services available at NayDix Lit Makeover and find the right experience for your needs."
+        description="Discover the beauty services and training available at NayDix Lit Makeover. Book one or more services at the studio, or choose a home service and we will travel to you."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Services" }]}
       />
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import {
   editorialViewport,
@@ -9,6 +9,7 @@ import {
   imageSettleTransition,
 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 const CLOSED = { clipPath: "inset(8% 0% 0% 0%)" };
 const OPEN = { clipPath: "inset(0% 0% 0% 0%)" };

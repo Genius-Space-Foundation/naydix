@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Service } from "@/lib/services";
 import { cn } from "@/lib/utils";
+import BookNowButton from "./BookNowButton";
 
 export default function ServiceCard({
   service,
@@ -45,21 +46,24 @@ export default function ServiceCard({
             Explore Service
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-          <Link
-            href={
-              service.bookable
-                ? `/book-appointment?service=${service.slug}`
-                : `/contact?service=${service.slug}`
-            }
-            className={cn(
-              "inline-flex min-h-[40px] items-center rounded-full px-4 text-[12px] font-semibold transition-colors",
-              service.bookable
-                ? "bg-orange text-white hover:bg-orange-dark"
-                : "border border-chocolate/20 text-chocolate hover:bg-chocolate hover:text-cream",
-            )}
-          >
-            {service.bookable ? "Book Now" : "Enquire"}
-          </Link>
+          {service.bookable ? (
+            <BookNowButton
+              serviceSlug={service.slug}
+              ariaLabel={`Book ${service.name}`}
+              className="inline-flex min-h-[40px] items-center rounded-full bg-orange px-4 text-[12px] font-semibold text-white transition-colors hover:bg-orange-dark"
+            >
+              Book Now
+            </BookNowButton>
+          ) : (
+            <Link
+              href={`/contact?service=${service.slug}`}
+              className={cn(
+                "inline-flex min-h-[40px] items-center rounded-full border border-chocolate/20 px-4 text-[12px] font-semibold text-chocolate transition-colors hover:bg-chocolate hover:text-cream",
+              )}
+            >
+              Enquire
+            </Link>
+          )}
         </div>
       </div>
     </article>

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getFeaturedServices } from "@/lib/services";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import BookNowButton from "./BookNowButton";
 
 export default function FeaturedServices() {
   const featured = getFeaturedServices();
@@ -56,12 +57,9 @@ export default function FeaturedServices() {
                     {service.shortDescription}
                   </p>
                   <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={`/book-appointment?service=${service.slug}`}
-                      className="btn-primary"
-                    >
+                    <BookNowButton serviceSlug={service.slug} className="btn-primary">
                       Book Appointment
-                    </Link>
+                    </BookNowButton>
                     <Link
                       href={`/services/${service.slug}`}
                       className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold text-chocolate underline decoration-beige decoration-2 underline-offset-4 transition-colors hover:decoration-orange"

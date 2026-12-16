@@ -1,4 +1,4 @@
-import { MapPin, Phone, Instagram, ArrowUpRight } from "lucide-react";
+import { MapPin, Phone, Instagram, ArrowUpRight, Home } from "lucide-react";
 import { site, whatsappLink } from "@/lib/site";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
@@ -11,7 +11,7 @@ export default function ContactSection({ tone = "light" }: { tone?: "light" | "c
           <SectionHeading
             eyebrow="Visit us"
             title="Visit NayDix Lit Makeover"
-            description="Find us at the Southern Gate of HTU in Ho. Call or send a WhatsApp message before you come so we can prepare for your visit."
+            description="Find us at the Southern Gate of HTU in Ho. Prefer to stay home? We are available to travel for home service. Call or send a WhatsApp message before you come so we can prepare for your visit."
           />
 
           <div className="mt-8 space-y-4">
@@ -27,6 +27,20 @@ export default function ContactSection({ tone = "light" }: { tone?: "light" | "c
                   {site.address.line1}
                   <br />
                   {site.address.country}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-orange">
+                <Home className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-widest2 text-muted">
+                  Home service
+                </p>
+                <p className="mt-1 text-sm text-charcoal">
+                  We can travel to you. Choose Home service when you book.
                 </p>
               </div>
             </div>

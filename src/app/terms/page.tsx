@@ -30,6 +30,23 @@ export default function TermsPage() {
           </div>
 
           <div>
+            <h2 className="font-serif text-[26px] text-chocolate">Home service</h2>
+            <p className="mt-3">
+              We are available to travel if you want a home service. Choose Home service when you
+              book and share your address. We confirm whether we can travel to your location, the
+              timing and the price with you before the appointment.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="font-serif text-[26px] text-chocolate">Training</h2>
+            <p className="mt-3">
+              We offer training in all the services we provide. Training is planned around the skill
+              you choose. We confirm the training plan, timing and price with you before it starts.
+            </p>
+          </div>
+
+          <div>
             <h2 className="font-serif text-[26px] text-chocolate">Prices and payment</h2>
             <p className="mt-3">
               Prices depend on the service, the look you choose and any products used. We confirm
