@@ -4,6 +4,7 @@ export type ServiceCategory =
   | "Brows"
   | "Wig Services"
   | "Bridal"
+  | "Training"
   | "Products";
 
 export interface ServiceFaq {
@@ -37,7 +38,22 @@ const commonFaqs: ServiceFaq[] = [
   {
     question: "How do I book this service?",
     answer:
-      "Use the booking page to choose a service, date and time. You can also send a WhatsApp message and our team will help you find a slot.",
+      "Use the Book button to open the booking panel, or visit the booking page. Choose one or more services, a date and a time. You can also send a WhatsApp message and our team will help you find a slot.",
+  },
+  {
+    question: "Can I book more than one service?",
+    answer:
+      "Yes. Select all the services you want when you book. Our team will confirm the time needed for your full appointment before your visit.",
+  },
+  {
+    question: "Do you offer home service?",
+    answer:
+      "Yes. We are available to travel if you want a home service. Choose Home service when you book and share your address so we can confirm the details with you.",
+  },
+  {
+    question: "Do you offer training?",
+    answer:
+      "Yes. We offer training in all the services we provide. Choose Training when you book, or send us a message about the skill you want to learn.",
   },
   {
     question: "Why is there no price on this page?",
@@ -283,7 +299,7 @@ export const services: Service[] = [
       {
         question: "Can you travel to the venue?",
         answer:
-          "Ask us about location when you enquire. We will confirm what is possible for your date before you book.",
+          "Yes. We are available to travel if you want a home service. Choose Home service when you book and share the address so we can confirm the details for your date.",
       },
     ],
     featured: true,
@@ -323,6 +339,54 @@ export const services: Service[] = [
         question: "Can you ventilate lace I already have?",
         answer:
           "Send clear photos of your lace on WhatsApp. We will check the lace type and tell you what result is possible.",
+      },
+    ],
+    bookable: true,
+  },
+  {
+    slug: "training",
+    name: "Training",
+    category: "Training",
+    tagline: "Learn the skills behind every service we offer",
+    shortDescription:
+      "Training in all the services we provide, planned around the skill you want to learn and your current level.",
+    description: [
+      "We offer training in all the services we provide. If you want to learn makeup, nail extensions, permanent brows, wig making, wig installation and styling, bridal hair styling or wig ventilation, tell us which skill you want to build.",
+      "Training is planned around the service you choose and what you already know. Send us a message about the skill you want to learn, or choose Training when you book. Our team will confirm the training plan, timing and price with you before you start.",
+    ],
+    image: "/images/service-training.jpg",
+    imageAlt: "Beauty professional teaching makeup application to a learner in a studio",
+    keywords: [
+      "training",
+      "learn",
+      "class",
+      "makeup training",
+      "nail training",
+      "wig training",
+      "bridal training",
+      "brow training",
+      "beauty school",
+    ],
+    highlights: [
+      {
+        title: "Training in every service we offer",
+        body: "Makeup, nails, brows, wig services and bridal hair styling. Tell us which one you want to learn.",
+      },
+      {
+        title: "Planned around your level",
+        body: "Share what you already know and what you want to practise. We will confirm the focus of the training with you.",
+      },
+      {
+        title: "Clear details before you book",
+        body: "Timing and price depend on the skill you choose. We confirm both with you before your training starts.",
+      },
+    ],
+    faqs: [
+      ...commonFaqs,
+      {
+        question: "Do I need experience to start training?",
+        answer:
+          "Tell us your current level when you enquire. We will confirm what training is possible for the skill you want to learn.",
       },
     ],
     bookable: true,
@@ -378,6 +442,7 @@ export const serviceCategories: Array<"All Services" | ServiceCategory> = [
   "Brows",
   "Wig Services",
   "Bridal",
+  "Training",
   "Products",
 ];
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { searchServices, serviceCategories } from "@/lib/services";
 import { EDITORIAL_EASE, tabIndicatorTransition } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import ServiceCard from "./ServiceCard";
 import Rule from "./Rule";
 import { cn } from "@/lib/utils";
@@ -113,7 +114,7 @@ export default function ServicesExplorer() {
         key={`${category}|${query}`}
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+        transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: EDITORIAL_EASE }}
       >
         {results.length > 0 ? (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

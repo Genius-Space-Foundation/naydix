@@ -3,7 +3,7 @@ export const site = {
   shortName: "NayDix",
   tagline: "Beauty & Transformation",
   description:
-    "Professional makeup, nails, brows, wig and bridal services in Ho, Ghana. Book your beauty appointment with NayDix Lit Makeover.",
+    "Professional makeup, nails, brows, wig, bridal and training services in Ho, Ghana. Book one or more services at the studio or as a home service.",
   phoneDisplay: "054 045 8370",
   phoneTel: "+233540458370",
   whatsappNumber: "233540458370",
@@ -31,6 +31,7 @@ export const navLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Services", href: "/services" },
+  { label: "Training", href: "/services/training" },
   { label: "Our Work", href: "/our-work" },
   { label: "Contact", href: "/contact" },
 ] as const;

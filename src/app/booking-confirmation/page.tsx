@@ -4,10 +4,16 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
-import { getBookingByReference, type Booking } from "@/lib/booking";
+import {
+  getBookingByReference,
+  getBookingLocation,
+  getBookingServiceSlugs,
+  type Booking,
+} from "@/lib/booking";
 import { getService } from "@/lib/services";
 import { formatDateLong, formatTime } from "@/lib/utils";
 import { site, whatsappLink } from "@/lib/site";
+import BookNowButton from "@/components/BookNowButton";
 
 function ConfirmationContent() {
   const searchParams = useSearchParams();
@@ -42,9 +48,7 @@ function ConfirmationContent() {
           and we will check for you.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/book-appointment" className="btn-primary">
-            Book an Appointment
-          </Link>
+          <BookNowButton className="btn-primary">Book an Appointment</BookNowButton>
           <a
             href={whatsappLink("Hello NayDix Lit Makeover. I would like to check my booking.")}
             target="_blank"
@@ -58,7 +62,15 @@ function ConfirmationContent() {
     );
   }
 
-  const service = getService(booking.serviceSlug);
+  const bookedServices = getBookingServiceSlugs(booking).map((slug) => ({
+    slug,
+    service: getService(slug),
+  }));
+  const serviceNames =
+    bookedServices.length > 0
+      ? bookedServices.map((item) => item.service?.name ?? item.slug).join(", ")
+      : "—";
+  const isHomeService = getBookingLocation(booking.locationType) === "home";
 
   return (
     <div className="shell py-12 sm:py-16">
@@ -90,7 +102,11 @@ function ConfirmationContent() {
 
           <dl className="mt-6 divide-y divide-beige/70 border-y border-beige/70">
             {[
-              { label: "Service", value: service?.name ?? booking.serviceSlug },
+              { label: "Services", value: serviceNames },
+              { label: "Appointment", value: isHomeService ? "Home service" : "At the studio" },
+              ...(isHomeService && booking.address
+                ? [{ label: "Address", value: booking.address }]
+                : []),
               { label: "Date", value: formatDateLong(booking.date) },
               { label: "Time", value: formatTime(booking.time) },
               { label: "Name", value: booking.fullName },
@@ -109,21 +125,40 @@ function ConfirmationContent() {
             <div className="rounded-xl border border-beige/70 p-4">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest2 text-muted">
                 <MapPin className="h-3.5 w-3.5 text-orange" aria-hidden="true" />
-                Where to find us
+                {isHomeService ? "Your appointment location" : "Where to find us"}
               </p>
-              <p className="mt-2 text-sm text-charcoal">
-                {site.address.line1}
-                <br />
-                {site.address.country}
-              </p>
-              <a
-                href={site.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-block text-xs font-semibold text-orange underline underline-offset-4"
-              >
-                Get directions
-              </a>
+              {isHomeService ? (
+                <>
+                  <p className="mt-2 text-sm text-charcoal">
+                    Home service
+                    {booking.address && (
+                      <>
+                        <br />
+                        <span className="text-charcoal/75">{booking.address}</span>
+                      </>
+                    )}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    We travel to you. Message us if you need to update the address.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-charcoal">
+                    {site.address.line1}
+                    <br />
+                    {site.address.country}
+                  </p>
+                  <a
+                    href={site.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-xs font-semibold text-orange underline underline-offset-4"
+                  >
+                    Get directions
+                  </a>
+                </>
+              )}
             </div>
             <div className="rounded-xl border border-beige/70 p-4">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest2 text-muted">
@@ -133,7 +168,9 @@ function ConfirmationContent() {
               <ul className="mt-2 space-y-1.5 text-sm text-charcoal/75">
                 <li>1. We check availability.</li>
                 <li>2. We confirm by phone or email.</li>
-                <li>3. You visit us at your booked time.</li>
+                <li>
+                  3. {isHomeService ? "We travel to your address." : "You visit us at your booked time."}
+                </li>
               </ul>
             </div>
           </div>

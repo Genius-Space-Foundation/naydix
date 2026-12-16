@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { whatsappLink } from "@/lib/site";
 import Reveal from "./Reveal";
+import BookNowButton from "./BookNowButton";
 
 export default function CTASection() {
   return (
@@ -20,13 +20,11 @@ export default function CTASection() {
             Ready for Your Beauty Transformation?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-cream/70 sm:text-base">
-            Your next beauty experience starts here. Explore our services and reserve your
-            appointment with NayDix Lit Makeover.
+            Your next beauty experience starts here. Book one or more services at the studio, or
+            ask for a home service and we will travel to you.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/book-appointment" className="btn-cream">
-              Book an Appointment
-            </Link>
+            <BookNowButton className="btn-cream">Book an Appointment</BookNowButton>
             <a
               href={whatsappLink()}
               target="_blank"

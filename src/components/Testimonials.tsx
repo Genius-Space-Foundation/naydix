@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Quote, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import BookNowButton from "./BookNowButton";
 
 export default function Testimonials() {
   return (
@@ -41,9 +41,7 @@ export default function Testimonials() {
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Share Your Experience
               </a>
-              <Link href="/book-appointment" className="btn-outline">
-                Book Your Visit
-              </Link>
+              <BookNowButton className="btn-outline">Book Your Visit</BookNowButton>
             </div>
           </div>
         </Reveal>

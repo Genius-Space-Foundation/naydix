@@ -1,3 +1,5 @@
+import { getService } from "./services";
+
 export type BookingStatus =
   | "Pending"
   | "Confirmed"
@@ -6,20 +8,44 @@ export type BookingStatus =
   | "Rescheduled"
   | "No-show";
 
+export type AppointmentLocation = "studio" | "home";
+
 export interface BookingInput {
-  serviceSlug: string;
+  serviceSlugs: string[];
   date: string;
   time: string;
   fullName: string;
   email: string;
   phone: string;
   notes?: string;
+  locationType: AppointmentLocation;
+  address?: string;
 }
 
-export interface Booking extends BookingInput {
+export interface Booking extends Omit<BookingInput, "serviceSlugs"> {
+  /** First selected service. Kept so older bookings and links stay valid. */
+  serviceSlug: string;
+  serviceSlugs: string[];
   reference: string;
   status: BookingStatus;
   createdAt: string;
+}
+
+/** Reads the service list from new and older stored bookings. */
+export function getBookingServiceSlugs(
+  booking: Pick<Booking, "serviceSlug"> & { serviceSlugs?: string[] },
+): string[] {
+  const slugs =
+    Array.isArray(booking.serviceSlugs) && booking.serviceSlugs.length > 0
+      ? booking.serviceSlugs
+      : booking.serviceSlug
+        ? [booking.serviceSlug]
+        : [];
+  return Array.from(new Set(slugs.filter(Boolean)));
+}
+
+export function getBookingLocation(locationType?: AppointmentLocation): AppointmentLocation {
+  return locationType === "home" ? "home" : "studio";
 }
 
 export interface AvailabilityResult {
@@ -226,8 +252,17 @@ export async function createBooking(input: BookingInput): Promise<CreateBookingR
   if (!isValidPhone(input.phone)) {
     return { ok: false, error: "Enter a valid phone number." };
   }
-  if (!input.serviceSlug || !input.date || !input.time) {
-    return { ok: false, error: "Choose a service, date and time." };
+  const serviceSlugs = Array.from(new Set(input.serviceSlugs ?? [])).filter((slug) =>
+    Boolean(getService(slug)?.bookable),
+  );
+  if (serviceSlugs.length === 0 || !input.date || !input.time) {
+    return { ok: false, error: "Choose at least one service, a date and a time." };
+  }
+
+  const locationType: AppointmentLocation = input.locationType === "home" ? "home" : "studio";
+  const address = input.address?.trim();
+  if (locationType === "home" && (!address || address.length < 5)) {
+    return { ok: false, error: "Enter your home address for the home service." };
   }
 
   const availability = await getAvailability(input.date);
@@ -255,8 +290,16 @@ export async function createBooking(input: BookingInput): Promise<CreateBookingR
   }
 
   const booking: Booking = {
-    ...input,
+    serviceSlug: serviceSlugs[0],
+    serviceSlugs,
+    date: input.date,
+    time: input.time,
+    fullName: input.fullName,
+    email: input.email,
     phone,
+    notes: input.notes,
+    locationType,
+    ...(locationType === "home" ? { address } : {}),
     reference: createReference(),
     status: "Pending",
     createdAt: new Date().toISOString(),

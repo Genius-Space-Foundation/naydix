@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Home, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getRelatedServices, getService, services, type ServiceCategory } from "@/lib/services";
 import { galleryItems, type GalleryCategory } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site";
@@ -9,6 +9,7 @@ import Reveal from "@/components/Reveal";
 import EditorialPortrait from "@/components/EditorialPortrait";
 import ServiceCard from "@/components/ServiceCard";
 import GalleryGrid from "@/components/GalleryGrid";
+import BookNowButton from "@/components/BookNowButton";
 
 const galleryCategoryByService: Record<ServiceCategory, GalleryCategory | null> = {
   Makeup: "Makeup",
@@ -16,6 +17,7 @@ const galleryCategoryByService: Record<ServiceCategory, GalleryCategory | null> 
   Brows: "Brows",
   "Wig Services": "Wigs",
   Bridal: "Bridal",
+  Training: null,
   Products: null,
 };
 
@@ -115,12 +117,9 @@ export default async function ServiceDetailPage({
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 {service.bookable ? (
-                  <Link
-                    href={`/book-appointment?service=${service.slug}`}
-                    className="btn-primary"
-                  >
+                  <BookNowButton serviceSlug={service.slug} className="btn-primary">
                     Book This Service
-                  </Link>
+                  </BookNowButton>
                 ) : (
                   <Link href={`/contact?service=${service.slug}`} className="btn-primary">
                     Enquire About Products
@@ -138,10 +137,16 @@ export default async function ServiceDetailPage({
                   Ask on WhatsApp
                 </a>
               </div>
-              <p className="mt-5 flex items-center gap-2 text-[13px] text-charcoal/60">
-                <MapPin className="h-4 w-4 text-orange" aria-hidden="true" />
-                {site.address.line1}, {site.address.country}
-              </p>
+              <div className="mt-5 space-y-1.5 text-[13px] text-charcoal/60">
+                <p className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+                  {site.address.line1}, {site.address.country}
+                </p>
+                <p className="flex items-center gap-2">
+                  <Home className="h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+                  Home service available on request
+                </p>
+              </div>
             </Reveal>
 
             <Reveal delay={0.1}>
@@ -253,12 +258,9 @@ export default async function ServiceDetailPage({
 
               <div className="mt-6 space-y-3">
                 {service.bookable ? (
-                  <Link
-                    href={`/book-appointment?service=${service.slug}`}
-                    className="btn-primary w-full"
-                  >
+                  <BookNowButton serviceSlug={service.slug} className="btn-primary w-full">
                     Book Appointment
-                  </Link>
+                  </BookNowButton>
                 ) : (
                   <Link href={`/contact?service=${service.slug}`} className="btn-primary w-full">
                     Send an Enquiry
@@ -287,8 +289,8 @@ export default async function ServiceDetailPage({
                   {site.address.line1}, {site.address.country}
                 </p>
                 <p className="mt-3">
-                  Prices and appointment length are confirmed with you before your visit. We do not
-                  publish prices until they are verified.
+                  Prices, appointment length and travel details are confirmed with you before your
+                  visit. We do not publish prices until they are verified.
                 </p>
               </div>
             </div>

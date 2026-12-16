@@ -25,8 +25,9 @@ export default function PrivacyPolicyPage() {
             <h2 className="font-serif text-[26px] text-chocolate">Information we collect</h2>
             <p className="mt-3">
               When you request an appointment, we ask for your name, email address, phone number,
-              the service you want and any notes you choose to add. When you contact us on WhatsApp
-              or by phone, we receive the information you send us there.
+              the service or services you want and any notes you choose to add. If you choose a home
+              service, we also ask for the address where you want the appointment. When you contact
+              us on WhatsApp or by phone, we receive the information you send us there.
             </p>
           </div>
 
