@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { editorialTransition, editorialViewport } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /** Warm beige hairline that draws from left to right once when scrolled into view. */
 export default function Rule({ className }: { className?: string }) {

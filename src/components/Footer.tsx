@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram, Facebook, Music2, Phone, MapPin, Mail } from "lucide-react";
 import Logo from "./Logo";
+import BookNowButton from "./BookNowButton";
 import { navLinks, site, whatsappLink } from "@/lib/site";
 import { services } from "@/lib/services";
 
@@ -13,8 +14,8 @@ export default function Footer() {
         <div>
           <Logo variant="light" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-cream/70">
-            Professional makeup, nails, brows, wig and bridal services in Ho. Beauty that speaks,
-            confidence that shines.
+            Professional makeup, nails, brows, wig, bridal and training services in Ho. Studio
+            appointments and home service available.
           </p>
           <div className="mt-6 flex items-center gap-3">
             <a
@@ -60,12 +61,9 @@ export default function Footer() {
               </li>
             ))}
             <li>
-              <Link
-                href="/book-appointment"
-                className="text-cream/75 transition-colors hover:text-cream"
-              >
+              <BookNowButton className="text-left text-cream/75 transition-colors hover:text-cream">
                 Book an Appointment
-              </Link>
+              </BookNowButton>
             </li>
           </ul>
         </div>
@@ -123,9 +121,7 @@ export default function Footer() {
             </li>
             <li className="pt-1 text-cream/50">{site.instagramHandle}</li>
           </ul>
-          <Link href="/book-appointment" className="btn-cream mt-6 w-full">
-            Book an Appointment
-          </Link>
+          <BookNowButton className="btn-cream mt-6 w-full">Book an Appointment</BookNowButton>
         </div>
       </div>
 

@@ -36,13 +36,15 @@ export default function ContactPage() {
               Tell us what you need
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-charcoal/70">
-              Send your name, the service you are interested in and the date you have in mind. We
-              will reply with availability and the next steps.
+              Send your name, the service or services you are interested in and the date you have
+              in mind. We will reply with availability and the next steps.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-charcoal/70">
               <li>• Ask about prices for your specific look.</li>
               <li>• Check product stock before you visit.</li>
               <li>• Plan bridal hair and makeup for your date.</li>
+              <li>• Ask about training in any service we offer.</li>
+              <li>• Ask for a home service if you want us to travel to you.</li>
             </ul>
           </div>
 

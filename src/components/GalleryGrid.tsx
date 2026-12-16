@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { galleryCategories, type GalleryItem } from "@/lib/gallery";
 import { EDITORIAL_EASE } from "@/lib/motion";
 import EditorialPortrait from "./EditorialPortrait";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 export default function GalleryGrid({
   items,

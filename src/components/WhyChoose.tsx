@@ -11,7 +11,7 @@ const benefits = [
   {
     icon: Layers,
     title: "A Range of Beauty Services",
-    body: "Makeup, nails, brows, wigs and bridal hair in one place, so you can prepare for an event in one visit.",
+    body: "Makeup, nails, brows, wigs and bridal hair in one place. We offer training in every service we provide, and we can travel to you for home service.",
   },
   {
     icon: Wand2,
@@ -21,7 +21,7 @@ const benefits = [
   {
     icon: CalendarCheck,
     title: "Convenient Appointment Booking",
-    body: "Choose your service, date and time online, then send your details in a few steps.",
+    body: "Choose one or more services, date and time online, then send your details in a few steps.",
   },
   {
     icon: HeartHandshake,

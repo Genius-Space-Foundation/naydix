@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { MapPin, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+import { Home, MapPin, Sparkles } from "lucide-react";
 import EditorialPortrait from "./EditorialPortrait";
+import BookNowButton from "./BookNowButton";
 import { EDITORIAL_EASE, lineReveal, softFadeUp, staggerGroup } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
@@ -57,9 +59,7 @@ export default function Hero() {
             variants={softFadeUp}
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <Link href="/book-appointment" className="btn-primary">
-              Book Your Appointment
-            </Link>
+            <BookNowButton className="btn-primary">Book Your Appointment</BookNowButton>
             <Link href="/services" className="btn-outline">
               Explore Our Services
             </Link>
@@ -78,6 +78,11 @@ export default function Hero() {
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-orange" aria-hidden="true" />
               Now taking bookings
+            </span>
+            <span className="hidden h-4 w-px bg-beige sm:block" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2">
+              <Home className="h-4 w-4 text-orange" aria-hidden="true" />
+              Home service available
             </span>
           </motion.div>
         </motion.div>

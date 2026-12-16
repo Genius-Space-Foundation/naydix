@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import BookNowButton from "./BookNowButton";
 
 const steps = [
   {
@@ -9,7 +9,7 @@ const steps = [
   },
   {
     title: "Choose Your Appointment",
-    body: "Select your preferred date and an available time.",
+    body: "Choose one or more services, then pick your preferred date and an available time.",
   },
   {
     title: "Share Your Details",
@@ -53,9 +53,7 @@ export default function BookingSteps() {
         </div>
 
         <Reveal delay={0.2} className="mt-12 text-center">
-          <Link href="/book-appointment" className="btn-primary">
-            Book Your Appointment
-          </Link>
+          <BookNowButton className="btn-primary">Book Your Appointment</BookNowButton>
         </Reveal>
       </div>
     </section>
