@@ -3,17 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Menu, X, Phone, MapPin, ArrowUpRight } from "lucide-react";
 import Logo from "./Logo";
+import BookNowButton from "./BookNowButton";
 import { navLinks, site, whatsappLink } from "@/lib/site";
 import { EDITORIAL_EASE } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { cn } from "@/lib/utils";
 
 export default function Header() {
@@ -51,8 +47,15 @@ export default function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const activeHref = navLinks
+    .filter((link) =>
+      link.href === "/"
+        ? pathname === "/"
+        : pathname === link.href || pathname.startsWith(`${link.href}/`),
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+  const isActive = (href: string) => href === activeHref;
 
   return (
     <>
@@ -61,13 +64,10 @@ export default function Header() {
           <span className="text-cream/85">
             Your beauty transformation starts at NayDix Lit Makeover.
           </span>
-          <Link
-            href="/book-appointment"
-            className="inline-flex items-center gap-1 font-semibold text-cream underline decoration-orange decoration-2 underline-offset-4 hover:text-white"
-          >
+          <BookNowButton className="inline-flex items-center gap-1 font-semibold text-cream underline decoration-orange decoration-2 underline-offset-4 hover:text-white">
             Book now
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
+          </BookNowButton>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default function Header() {
         <div className="shell flex h-[72px] items-center justify-between gap-4">
           <Logo />
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex xl:gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -103,15 +103,12 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href="/book-appointment" className="btn-primary hidden sm:inline-flex">
+            <BookNowButton className="btn-primary hidden sm:inline-flex">
               Book an Appointment
-            </Link>
-            <Link
-              href="/book-appointment"
-              className="btn-primary px-4 text-[13px] sm:hidden"
-            >
+            </BookNowButton>
+            <BookNowButton className="btn-primary px-4 text-[13px] sm:hidden">
               Book
-            </Link>
+            </BookNowButton>
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -184,9 +181,12 @@ export default function Header() {
                 </ul>
 
                 <div className="mt-8 space-y-3">
-                  <Link href="/book-appointment" className="btn-primary w-full">
+                  <BookNowButton
+                    className="btn-primary w-full"
+                    onBeforeOpen={() => setOpen(false)}
+                  >
                     Book an Appointment
-                  </Link>
+                  </BookNowButton>
                   <a
                     href={whatsappLink()}
                     target="_blank"

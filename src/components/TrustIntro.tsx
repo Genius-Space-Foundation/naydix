@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, CalendarCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, MapPin, CalendarCheck, Sparkles, Home } from "lucide-react";
 import EditorialPortrait from "./EditorialPortrait";
 import Reveal from "./Reveal";
 
@@ -12,12 +12,17 @@ const points = [
   {
     icon: CalendarCheck,
     title: "Easy booking",
-    body: "Choose your service, date and time in a few simple steps.",
+    body: "Choose one or more services, at the studio or as a home service.",
   },
   {
     icon: MapPin,
     title: "Find us in Ho",
     body: "Ho, HTU – Southern Gate, Ghana.",
+  },
+  {
+    icon: Home,
+    title: "We travel to you",
+    body: "Ask for a home service when you book and share your address.",
   },
 ];
 

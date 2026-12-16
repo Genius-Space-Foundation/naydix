@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,11 +13,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Home,
   Loader2,
   MapPin,
   MessageCircle,
 } from "lucide-react";
-import { getService, services } from "@/lib/services";
+import { getService, services, type Service } from "@/lib/services";
 import {
   bookingSettings,
   createBooking,
@@ -25,27 +26,45 @@ import {
   isValidEmail,
   isValidName,
   isValidPhone,
+  type AppointmentLocation,
   type AvailabilityResult,
 } from "@/lib/booking";
 import { formatDateLong, formatTime, toISODate, cn } from "@/lib/utils";
 import { site, whatsappLink } from "@/lib/site";
 import { EDITORIAL_EASE } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { track } from "@/lib/analytics";
 
-const steps = ["Service", "Date & Time", "Your Details", "Review"] as const;
+const steps = ["Services", "Date & Time", "Your Details", "Review"] as const;
 
-export default function BookingWizard() {
+export default function BookingWizard({
+  variant = "page",
+  initialServiceSlug,
+  onClose,
+}: {
+  variant?: "page" | "drawer";
+  initialServiceSlug?: string;
+  onClose?: () => void;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
+  const isDrawer = variant === "drawer";
 
-  const initialService = useMemo(() => {
-    const slug = searchParams.get("service");
-    return slug && getService(slug)?.bookable ? slug : "";
-  }, [searchParams]);
+  const initialServices = useMemo(() => {
+    const source = isDrawer ? (initialServiceSlug ?? "") : (searchParams.get("service") ?? "");
+    const slugs = source
+      .split(",")
+      .map((slug) => slug.trim())
+      .filter((slug) => Boolean(getService(slug)?.bookable));
+    return Array.from(new Set(slugs));
+  }, [isDrawer, initialServiceSlug, searchParams]);
+  const initialKey = initialServices.join(",");
 
   const [step, setStep] = useState(0);
-  const [serviceSlug, setServiceSlug] = useState(initialService);
+  const [serviceSlugs, setServiceSlugs] = useState<string[]>(initialServices);
+  const [locationType, setLocationType] = useState<AppointmentLocation>("studio");
+  const [address, setAddress] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [fullName, setFullName] = useState("");
@@ -73,11 +92,20 @@ export default function BookingWizard() {
     () => new Date(today.getFullYear(), today.getMonth(), 1),
   );
 
-  const service = serviceSlug ? getService(serviceSlug) : undefined;
+  const selectedServices = useMemo(
+    () =>
+      serviceSlugs
+        .map((slug) => getService(slug))
+        .filter((item): item is Service => Boolean(item)),
+    [serviceSlugs],
+  );
 
   useEffect(() => {
-    track("booking_form_start", { service: initialService || "none" });
-  }, [initialService]);
+    track("booking_form_start", {
+      service: initialKey || "none",
+      source: isDrawer ? "drawer" : "page",
+    });
+  }, [initialKey, isDrawer]);
 
   useEffect(() => {
     if (!date) {
@@ -120,11 +148,21 @@ export default function BookingWizard() {
   const nextMonthStart = new Date(month.getFullYear(), month.getMonth() + 1, 1);
   const canGoNextMonth = nextMonthStart <= maxDate;
 
+  const toggleService = (slug: string) => {
+    setServiceSlugs((current) =>
+      current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
+    );
+    setErrors({});
+  };
+
   const validateDetails = () => {
     const next: Record<string, string> = {};
     if (!isValidName(fullName)) next.fullName = "Enter your full name.";
     if (!isValidEmail(email)) next.email = "Enter a valid email address.";
     if (!isValidPhone(phone)) next.phone = "Enter a valid phone number, e.g. 054 045 8370.";
+    if (locationType === "home" && address.trim().length < 5) {
+      next.address = "Enter your home address so we can plan the visit.";
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -132,8 +170,8 @@ export default function BookingWizard() {
   const goNext = () => {
     setSubmitError("");
     if (step === 0) {
-      if (!serviceSlug) {
-        setErrors({ service: "Choose a service to continue." });
+      if (serviceSlugs.length === 0) {
+        setErrors({ service: "Choose at least one service to continue." });
         return;
       }
       setErrors({});
@@ -164,20 +202,31 @@ export default function BookingWizard() {
     if (submitting) return;
     setSubmitting(true);
     setSubmitError("");
-    track("booking_form_submit", { service: serviceSlug });
+    track("booking_form_submit", {
+      service: serviceSlugs.join(","),
+      location: locationType,
+    });
 
     const result = await createBooking({
-      serviceSlug,
+      serviceSlugs,
       date,
       time,
       fullName: fullName.trim(),
       email: email.trim(),
       phone: phone.trim(),
       notes: notes.trim() || undefined,
+      locationType,
+      address: locationType === "home" ? address.trim() : undefined,
     });
 
     if (result.ok) {
-      track("booking_success", { service: serviceSlug, date, time });
+      track("booking_success", {
+        service: serviceSlugs.join(","),
+        date,
+        time,
+        location: locationType,
+      });
+      if (isDrawer) onClose?.();
       router.push(`/booking-confirmation?ref=${result.booking.reference}`);
       return;
     }
@@ -186,28 +235,48 @@ export default function BookingWizard() {
     setSubmitting(false);
   };
 
-  return (
-    <div className="shell py-10 sm:py-14">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="eyebrow">Book an appointment</p>
-            <h1 className="display mt-2 text-[36px] text-chocolate sm:text-[46px]">
-              Reserve your visit
-            </h1>
-          </div>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline hidden sm:inline-flex"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            Need help?
-          </a>
-        </div>
+  const reviewRows = [
+    {
+      label: "Services",
+      value: selectedServices.length > 0 ? selectedServices.map((item) => item.name).join("\n") : "—",
+    },
+    { label: "Appointment", value: locationType === "home" ? "Home service" : "At the studio" },
+    ...(locationType === "home" ? [{ label: "Address", value: address.trim() || "—" }] : []),
+    { label: "Date", value: date ? formatDateLong(date) : "—" },
+    { label: "Time", value: time ? formatTime(time) : "—" },
+    { label: "Name", value: fullName || "—" },
+    { label: "Email", value: email || "—" },
+    { label: "Phone", value: phone || "—" },
+    { label: "Notes", value: notes || "None" },
+  ];
 
-        <ol className="mt-8 grid grid-cols-4 gap-2" aria-label="Booking progress">
+  return (
+    <div className={isDrawer ? "px-5 pb-10 pt-5 sm:px-7 sm:pt-6" : "shell py-10 sm:py-14"}>
+      <div className={isDrawer ? "" : "mx-auto max-w-5xl"}>
+        {!isDrawer && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="eyebrow">Book an appointment</p>
+              <h1 className="display mt-2 text-[36px] text-chocolate sm:text-[46px]">
+                Reserve your visit
+              </h1>
+            </div>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline hidden sm:inline-flex"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Need help?
+            </a>
+          </div>
+        )}
+
+        <ol
+          className={cn("grid grid-cols-4 gap-2", !isDrawer && "mt-8")}
+          aria-label="Booking progress"
+        >
           {steps.map((label, index) => {
             const isDone = index < step;
             const isCurrent = index === step;
@@ -215,9 +284,15 @@ export default function BookingWizard() {
               <li key={label}>
                 <button
                   type="button"
-                  onClick={() => index < step && setStep(index)}
-                  disabled={index > step}
+                  onClick={() => {
+                    setSubmitError("");
+                    setStep(index);
+                  }}
+                  disabled={index >= step}
                   aria-current={isCurrent ? "step" : undefined}
+                  aria-label={`Step ${index + 1} of ${steps.length}: ${label}${
+                    isDone ? " (completed)" : ""
+                  }`}
                   className="w-full text-left disabled:cursor-default"
                 >
                   <span
@@ -245,8 +320,18 @@ export default function BookingWizard() {
           })}
         </ol>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
-          <div className="rounded-2xl border border-beige/70 bg-white p-5 sm:p-7">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-6",
+            isDrawer ? "mt-6" : "mt-8 lg:grid-cols-[1.5fr_1fr] lg:gap-8",
+          )}
+        >
+          <div
+            className={cn(
+              "rounded-2xl border border-beige/70 bg-white",
+              isDrawer ? "p-4 sm:p-6" : "p-5 sm:p-7",
+            )}
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
@@ -257,26 +342,24 @@ export default function BookingWizard() {
               >
                 {step === 0 && (
                   <div>
-                    <h2 className="font-serif text-[26px] text-chocolate">Choose a service</h2>
+                    <h2 className="font-serif text-[26px] text-chocolate">Choose your services</h2>
                     <p className="mt-1 text-sm text-charcoal/60">
-                      Select the service you would like to book.
+                      Select one or more services. We also offer training in every service we
+                      provide.
                     </p>
 
-                    <div className="mt-5 space-y-3" role="radiogroup" aria-label="Service">
+                    <div className="mt-5 space-y-3" role="group" aria-label="Services">
                       {services
                         .filter((item) => item.bookable)
                         .map((item) => {
-                          const selected = serviceSlug === item.slug;
+                          const selected = serviceSlugs.includes(item.slug);
                           return (
                             <button
                               key={item.slug}
                               type="button"
-                              role="radio"
+                              role="checkbox"
                               aria-checked={selected}
-                              onClick={() => {
-                                setServiceSlug(item.slug);
-                                setErrors({});
-                              }}
+                              onClick={() => toggleService(item.slug)}
                               className={cn(
                                 "flex w-full items-center gap-4 rounded-xl border p-3 text-left transition-colors",
                                 selected
@@ -303,7 +386,7 @@ export default function BookingWizard() {
                               </span>
                               <span
                                 className={cn(
-                                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
                                   selected
                                     ? "border-orange bg-orange text-white"
                                     : "border-beige",
@@ -317,7 +400,15 @@ export default function BookingWizard() {
                         })}
                     </div>
 
-                    <p className="mt-4 text-xs text-muted">
+                    <p className="mt-4 text-xs font-medium text-muted" aria-live="polite">
+                      {selectedServices.length === 0
+                        ? "No services selected yet."
+                        : `${selectedServices.length} ${
+                            selectedServices.length === 1 ? "service" : "services"
+                          } selected. You can choose more than one.`}
+                    </p>
+
+                    <p className="mt-2 text-xs text-muted">
                       Looking for makeup products?{" "}
                       <Link href="/contact?service=makeup-products" className="underline">
                         Send a product enquiry
@@ -344,7 +435,7 @@ export default function BookingWizard() {
                       booking system is connected. Our team confirms every appointment.
                     </div>
 
-                    <div className="mt-5 grid gap-6 md:grid-cols-2">
+                    <div className={cn("mt-5 grid gap-6", !isDrawer && "md:grid-cols-2")}>
                       <div>
                         <div className="flex items-center justify-between">
                           <button
@@ -555,6 +646,109 @@ export default function BookingWizard() {
                         </div>
                       </div>
 
+                      <fieldset>
+                        <legend className="label">Where should we meet?</legend>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLocationType("studio");
+                              setErrors({});
+                            }}
+                            aria-pressed={locationType === "studio"}
+                            className={cn(
+                              "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors",
+                              locationType === "studio"
+                                ? "border-orange bg-cream/60"
+                                : "border-beige hover:border-chocolate/30",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+                                locationType === "studio"
+                                  ? "bg-orange text-white"
+                                  : "bg-cream text-orange",
+                              )}
+                              aria-hidden="true"
+                            >
+                              <MapPin className="h-4 w-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-sm font-semibold text-chocolate">
+                                At the studio
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-charcoal/60">
+                                {site.address.line1}
+                              </span>
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLocationType("home");
+                              setErrors({});
+                            }}
+                            aria-pressed={locationType === "home"}
+                            className={cn(
+                              "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors",
+                              locationType === "home"
+                                ? "border-orange bg-cream/60"
+                                : "border-beige hover:border-chocolate/30",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+                                locationType === "home"
+                                  ? "bg-orange text-white"
+                                  : "bg-cream text-orange",
+                              )}
+                              aria-hidden="true"
+                            >
+                              <Home className="h-4 w-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-sm font-semibold text-chocolate">
+                                Home service
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-charcoal/60">
+                                We travel to you
+                              </span>
+                            </span>
+                          </button>
+                        </div>
+
+                        {locationType === "home" && (
+                          <div className="mt-4">
+                            <label htmlFor="address" className="label">
+                              Home address
+                            </label>
+                            <textarea
+                              id="address"
+                              rows={2}
+                              value={address}
+                              onChange={(event) => setAddress(event.target.value)}
+                              aria-invalid={Boolean(errors.address)}
+                              aria-describedby={errors.address ? "address-error" : "address-help"}
+                              className="field resize-y"
+                              placeholder="House or landmark, street, area, town"
+                            />
+                            {errors.address ? (
+                              <p id="address-error" role="alert" className="mt-1.5 text-xs text-orange-dark">
+                                {errors.address}
+                              </p>
+                            ) : (
+                              <p id="address-help" className="mt-1.5 text-xs leading-relaxed text-muted">
+                                Share where you want the appointment. We confirm the travel details
+                                with you before the visit.
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </fieldset>
+
                       <div>
                         <label htmlFor="notes" className="label">
                           Notes <span className="font-normal text-muted">(optional)</span>
@@ -565,7 +759,7 @@ export default function BookingWizard() {
                           value={notes}
                           onChange={(event) => setNotes(event.target.value)}
                           className="field resize-y"
-                          placeholder="Tell us about the look you want, or anything we should know."
+                          placeholder="Tell us about the look you want, the training you need, or anything we should know."
                         />
                       </div>
                     </div>
@@ -580,25 +774,19 @@ export default function BookingWizard() {
                     </p>
 
                     <dl className="mt-5 divide-y divide-beige/70 rounded-xl border border-beige/70">
-                      {[
-                        { label: "Service", value: service?.name ?? "—" },
-                        { label: "Date", value: date ? formatDateLong(date) : "—" },
-                        { label: "Time", value: time ? formatTime(time) : "—" },
-                        { label: "Name", value: fullName || "—" },
-                        { label: "Email", value: email || "—" },
-                        { label: "Phone", value: phone || "—" },
-                        { label: "Notes", value: notes || "None" },
-                      ].map((row) => (
+                      {reviewRows.map((row) => (
                         <div key={row.label} className="flex gap-4 px-4 py-3 text-sm">
                           <dt className="w-20 shrink-0 text-muted">{row.label}</dt>
-                          <dd className="min-w-0 flex-1 break-words text-charcoal">{row.value}</dd>
+                          <dd className="min-w-0 flex-1 whitespace-pre-line break-words text-charcoal">
+                            {row.value}
+                          </dd>
                         </div>
                       ))}
                     </dl>
 
                     <p className="mt-4 text-xs leading-relaxed text-muted">
-                      Prices and appointment length are confirmed by our team before your visit.
-                      Your booking is a request until we confirm it.
+                      Prices, appointment length and travel details are confirmed by our team before
+                      your visit. Your booking is a request until we confirm it.
                     </p>
 
                     {submitError && (
@@ -647,27 +835,31 @@ export default function BookingWizard() {
             </div>
           </div>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start">
+          <aside className={cn(!isDrawer && "lg:sticky lg:top-28 lg:self-start")}>
             <div className="rounded-2xl bg-chocolate p-5 text-cream sm:p-6">
               <p className="text-[11px] font-semibold uppercase tracking-widest2 text-cream/50">
                 Your appointment
               </p>
 
-              {service ? (
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg">
-                    <Image
-                      src={service.image}
-                      alt=""
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  </span>
-                  <div>
-                    <p className="font-serif text-xl leading-tight">{service.name}</p>
-                    <p className="text-xs text-cream/60">{service.category}</p>
-                  </div>
+              {selectedServices.length > 0 ? (
+                <div className="mt-4 space-y-3">
+                  {selectedServices.map((item) => (
+                    <div key={item.slug} className="flex items-center gap-3">
+                      <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg">
+                        <Image
+                          src={item.image}
+                          alt=""
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-serif text-xl leading-tight">{item.name}</p>
+                        <p className="text-xs text-cream/60">{item.category}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-cream/60">No service selected yet.</p>
@@ -682,11 +874,32 @@ export default function BookingWizard() {
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
                   {time ? formatTime(time) : "Time not selected"}
                 </p>
-                <p className="flex items-start gap-2 text-cream/80">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
-                  {site.address.line1}, {site.address.country}
+                <p className="flex items-start gap-2 break-words text-cream/80">
+                  {locationType === "home" ? (
+                    <Home className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+                  ) : (
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+                  )}
+                  <span className="min-w-0">
+                    {locationType === "home"
+                      ? address.trim()
+                        ? `Home service · ${address.trim()}`
+                        : "Home service · address not added"
+                      : `${site.address.line1}, ${site.address.country}`}
+                  </span>
                 </p>
               </div>
+
+              {isDrawer && (
+                <a
+                  href={whatsappLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex text-xs font-semibold text-cream underline decoration-cream/30 underline-offset-4 hover:decoration-cream"
+                >
+                  Need help? Message us on WhatsApp
+                </a>
+              )}
 
               <p className="mt-5 border-t border-cream/15 pt-4 text-xs leading-relaxed text-cream/50">
                 Booking requests are saved in this browser until the booking backend is connected.

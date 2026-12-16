@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MotionProvider from "@/components/MotionProvider";
+import BookingDrawerProvider from "@/components/BookingDrawerProvider";
 import { site } from "@/lib/site";
 
 const serif = Cormorant_Garamond({
@@ -90,6 +91,7 @@ const structuredData = {
     "Wig Installation & Styling",
     "Bridal Hair Styling",
     "Wig Ventilation",
+    "Training",
     "Quality Makeup Products",
   ].map((name) => ({
     "@type": "Offer",
@@ -108,10 +110,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-          <WhatsAppButton />
+          <BookingDrawerProvider>
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+            <WhatsAppButton />
+          </BookingDrawerProvider>
         </MotionProvider>
         <script
           type="application/ld+json"
